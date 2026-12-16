@@ -1,0 +1,12 @@
+name: auditnetwork
+services:
+  app:
+    build: .
+    volumes:
+      - .:/app
+    ports:
+      - "3002:3000"
+    env_file:
+      - .env
+    environment:
+      PORT: "${PORT}"
