@@ -17,4 +17,9 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // server: {
+  //   proxy: {
+  //     '/resolvedns': 'http://localhost:3002',
+  //   },
+  // },
 })
