@@ -5,6 +5,7 @@ import 'dotenv/config'
 
 const app = express();
 const port = process.env.PORT ?? 3000;
+
 const frontendDist = fileURLToPath(new URL('./frontend/dist', import.meta.url));
 
 app.use('/', router);
