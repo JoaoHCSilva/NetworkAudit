@@ -1,23 +1,17 @@
 import type { HttpCheckInterface } from "../interface/tcpInterface.ts";
 
 export default class HttpCheck {
-    /**
-     * 
-     * @param url url onde será realizada a requisição HTTP
-     * @param metodo Metodo HTTP utilizado, atualmente é aceito POST e GET
-     * @param data Payload para realização do post method
-     * @returns retorna uma resposta json do servidor, contendo payload ou não.
-     */
-    async HttpRequest(url: string, metodo: string = "GET", data?: object): Promise<HttpCheckInterface | undefined> {
-        const targetUrl = /^https:\/\//i.test(url) ? url : `https://${url}`;
+    async HttpRequest(url: string, metodo: string = "GET", data?: unknown): Promise<HttpCheckInterface> {
+        const targetUrl = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
         const parseMetodo = metodo.toUpperCase();
 
-        const corpo = () => {
-            if (parseMetodo == "POST") {
-                return { body: this.post(data) };
-            }
-            return
+        const hasBody = parseMetodo === "POST" || parseMetodo === "PUT" || parseMetodo === "PATCH";
+        const bodyPayload = hasBody && data !== undefined ? this.serializeBody(data) : undefined;
+        const headers: Record<string, string> = {};
+        if (bodyPayload !== undefined) {
+            headers["Content-Type"] = "application/json";
         }
+
         const inicio = performance.now();
 
         try {
@@ -25,43 +19,51 @@ export default class HttpCheck {
                 method: parseMetodo,
                 redirect: "manual",
                 signal: AbortSignal.timeout(5 * 1000),
-                ...corpo()
-            },
-            )
+                ...(bodyPayload !== undefined ? { body: bodyPayload, headers } : {}),
+            });
 
             const ttfb = performance.now() - inicio;
             const body = await response.arrayBuffer();
 
-            const res: HttpCheckInterface = {
+            return {
+                ok: true,
+                url: targetUrl,
+                method: parseMetodo,
                 status: response.status,
                 statusText: response.statusText,
-                location: response.headers.get('location'),
-                server: response.headers.get('server'),
-                contentType: response.headers.get('content-type'),
+                location: response.headers.get("location"),
+                server: response.headers.get("server"),
+                contentType: response.headers.get("content-type"),
                 bytes: body.byteLength,
                 ttfbMs: Math.round(ttfb),
                 totalMs: Math.round(performance.now() - inicio),
-            }
-
-            return res;
-
+            };
         } catch (error) {
             const err = error as Error & { cause?: NodeJS.ErrnoException };
-            console.error("Falha:", err.name, err.message, "| causa:", err.cause?.code ?? err.cause?.message);
+            const detail = err.cause?.code ?? err.cause?.message ?? err.message;
+            return {
+                ok: false,
+                url: targetUrl,
+                method: parseMetodo,
+                status: null,
+                statusText: null,
+                location: null,
+                server: null,
+                contentType: null,
+                bytes: 0,
+                ttfbMs: 0,
+                totalMs: Math.round(performance.now() - inicio),
+                error: `${err.name}: ${detail}`,
+            };
         }
     }
 
-    /**
-     * 
-     * @param data payload que será enviado ao fetch API
-     * @returns retorna um json em formato de string pura
-     */
-    private post(data?: Object): string {
-        return JSON.stringify(data);
+    private serializeBody(data: unknown): string {
+        return typeof data === "string" ? data : JSON.stringify(data);
     }
 }
 
 if (import.meta.main) {
-    const [url = "https://google.com"] = process.argv.slice(2)
-    console.log(await new HttpCheck().HttpRequest(url));
+    const [url = "https://google.com", metodo = "GET"] = process.argv.slice(2);
+    console.log(await new HttpCheck().HttpRequest(url, metodo));
 }

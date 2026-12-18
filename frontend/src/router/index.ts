@@ -10,17 +10,38 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: () => import('../views/DashboardView.vue'),
+      path: '/audit',
+      name: 'audit',
+      component: () => import('../views/AuditOverviewView.vue'),
     },
     {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
+      path: '/tnc',
+      name: 'tnc',
+      component: () => import('../views/TncView.vue'),
+    },
+    {
+      path: '/dns',
+      name: 'dns',
+      component: () => import('../views/DnsView.vue'),
+    },
+    {
+      path: '/tcp',
+      name: 'tcp',
+      component: () => import('../views/TcpView.vue'),
+    },
+    {
+      path: '/http',
+      name: 'http',
+      component: () => import('../views/HttpView.vue'),
+    },
+    {
+      path: '/tls',
+      name: 'tls',
+      component: () => import('../views/TlsView.vue'),
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
     },
   ],
 })

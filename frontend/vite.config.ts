@@ -4,18 +4,21 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
+import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
 const backendWatchDirs = [
-  path.resolve(__dirname, '../routes'),
-  path.resolve(__dirname, '../app'),
-  path.resolve(__dirname, '../app.ts'),
+  path.resolve(import.meta.dirname, '../routes'),
+  path.resolve(import.meta.dirname, '../app'),
+  path.resolve(import.meta.dirname, '../app.ts'),
 ].map(normalizePath)
 
+// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     vueJsx(),
+    vueDevTools(),
     tailwindcss(),
     {
       name: 'backend-full-reload',
@@ -31,10 +34,9 @@ export default defineConfig({
           if (!isBackendFile) return
 
           clearTimeout(timer)
-          // aguarda o nodemon reiniciar o Express antes de recarregar o navegador
           timer = setTimeout(() => {
             server.ws.send({ type: 'full-reload', path: '*' })
-          }, 300)
+          }, 350)
         }
 
         server.watcher.on('change', onChange)
@@ -49,7 +51,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/resolvedns': `http://localhost:${process.env.PORT}`, // ajuste para a porta do seu Express (3000 ou 3002)
+      '/api': 'http://localhost:3002',
+      '/resolvedns': 'http://localhost:3002',
     },
   },
 })
