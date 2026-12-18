@@ -16,6 +16,16 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
+    networks:
+      - rede_geral_existente
     sysctls:
       # Permite executar `ping` (ICMP) rodando como usuário non-root `node`
       net.ipv4.ping_group_range: "0 2147483647"
+    extra_hosts:
+      - "auditnetwork.test:host-gateway"
+
+networks:
+  rede_geral_existente:
+    external: true
+    # Garanta que este é o nome exato da sua rede externa
+    name: rede_dados_geral
