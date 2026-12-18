@@ -1,12 +1,21 @@
 name: auditnetwork
+
 services:
   app:
-    build: .
-    volumes:
-      - .:/app
+    build:
+      context: .
+      target: production
+    image: auditnetwork:latest
+    restart: unless-stopped
+    init: true
     ports:
-      - "3002:3000"
+      - "${PORT:-3002}:3000"
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
-      PORT: "${PORT}"
+      NODE_ENV: production
+      PORT: "3000"
+    sysctls:
+      # Permite executar `ping` (ICMP) rodando como usuário non-root `node`
+      net.ipv4.ping_group_range: "0 2147483647"

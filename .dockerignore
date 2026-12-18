@@ -1,0 +1,16 @@
+# Dependências e builds locais
+node_modules
+frontend/node_modules
+frontend/dist
+
+# Git, ambiente e documentação
+.git
+.gitignore
+.env
+.env.*
+Docs
+
+# Editor e logs
+.vscode
+*.log
+npm-debug.log*
