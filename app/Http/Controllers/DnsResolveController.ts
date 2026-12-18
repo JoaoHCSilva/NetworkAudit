@@ -1,5 +1,5 @@
 import Controller from "./Controller.ts";
-import DnsCheck from "../../../modules/dns-check.ts";
+import DnsCheck from "../../modules/dns-check.ts";
 import { type Request, type Response } from "express";
 const dnscheck = new DnsCheck();
 

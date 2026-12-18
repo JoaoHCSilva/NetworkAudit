@@ -8,7 +8,7 @@ export default class DnsCheck {
      * @returns retorna um objeto ou array de objetos caso all seja true
      * contendo address e qual família ele pertence
      */
-    async getPrimeiroIP(host: string, family: 0 | 4 | 6 = 0): Promise<Object | string> {
+    async getPrimeiroIP(host: string, family: 0 | 4 | 6 = 0){
         try {
             const addresses = await dns.lookup(host, {
                 all: true,
