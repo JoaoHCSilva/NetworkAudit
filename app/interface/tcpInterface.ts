@@ -40,6 +40,51 @@ export interface TcpResult {
     error?: string;
 }
 
+export interface PingSample {
+    seq: number;
+    latencyMs: number | null;
+    error?: string;
+}
+
+export interface LatencyReport {
+    host: string;
+    port: number;
+    sent: number;
+    received: number;
+    lossPercent: number;
+    minMs: number | null;
+    maxMs: number | null;
+    avgMs: number | null;
+    jitterMs: number | null;
+    samples: PingSample[];
+}
+
+export interface SpeedResult {
+    bytesTransferred: number;
+    durationSec: number;
+    mbps: number;
+    mbPerSec: number;
+}
+
+export interface SpeedProgressSample {
+    phase: "download" | "upload";
+    bytesTransferred: number;
+    totalBytes: number;
+    progress: number;
+    elapsedSec: number;
+    mbps: number;
+    instantMbps: number;
+}
+
+export interface SpeedTestResult {
+    host: string;
+    port: number;
+    timestamp: string;
+    latency: LatencyReport;
+    download: SpeedResult;
+    upload: SpeedResult;
+}
+
 export interface HttpCheckInterface {
     ok: boolean;
     url: string;

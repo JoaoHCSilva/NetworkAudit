@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowLeftRight,
   Cable,
+  Gauge,
   Globe,
   History,
   LayoutDashboard,
@@ -58,6 +59,12 @@ const navItems = [
     description: 'Diagnóstico completo',
   },
   {
+    title: 'Velocidade & Latência',
+    to: '/speedtest',
+    icon: Gauge,
+    description: 'Speed test: Ping, Jitter, Download e Upload',
+  },
+  {
     title: 'Test-NetConnection',
     to: '/tnc',
     icon: Terminal,
@@ -100,6 +107,7 @@ const toolRouteMap: Record<AuditToolId, string> = {
   tcp: '/tcp',
   http: '/http',
   tls: '/tls',
+  speedtest: '/speedtest',
 }
 
 function replayEntry(entry: AuditHistoryEntry) {

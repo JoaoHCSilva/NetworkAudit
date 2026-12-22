@@ -40,6 +40,11 @@ const router = createRouter({
       component: () => import('../views/TlsView.vue'),
     },
     {
+      path: '/speedtest',
+      name: 'speedtest',
+      component: () => import('../views/SpeedTestView.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },

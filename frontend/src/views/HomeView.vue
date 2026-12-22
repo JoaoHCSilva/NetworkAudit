@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Cable,
+  Gauge,
   Globe,
   History,
   Loader2,
@@ -78,6 +79,12 @@ const tools = [
     description: 'Validade, dias restantes, protocolo, cifra e SANs.',
     to: '/tls',
     icon: ShieldCheck,
+  },
+  {
+    title: 'Velocidade & Latência',
+    description: 'Medidor em tempo real de latência TCP, jitter, download e upload.',
+    to: '/speedtest',
+    icon: Gauge,
   },
 ]
 
@@ -174,6 +181,7 @@ const toolRouteMap: Record<AuditToolId, string> = {
   tcp: '/tcp',
   http: '/http',
   tls: '/tls',
+  speedtest: '/speedtest',
 }
 
 function replayHistory(entry: AuditHistoryEntry) {

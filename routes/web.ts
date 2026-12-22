@@ -26,5 +26,10 @@ router.get('/api/tls', (req: Request, res: Response) => auditController.tlsCheck
 router.get('/api/tnc', (req: Request, res: Response) => auditController.tncCheck(req, res));
 router.get('/api/audit', (req: Request, res: Response) => auditController.fullAudit(req, res));
 router.post('/api/monitor', (req: Request, res: Response) => auditController.monitorTargets(req, res));
+router.get('/api/latency', (req: Request, res: Response) => auditController.latencyCheck(req, res));
+router.get('/api/speed/download', (req: Request, res: Response) => auditController.speedDownload(req, res));
+router.get('/api/speed/upload', (req: Request, res: Response) => auditController.speedUpload(req, res));
+router.post('/api/speed/upload', (req: Request, res: Response) => auditController.speedUpload(req, res));
+router.get('/api/speedtest/stream', (req: Request, res: Response) => auditController.speedTestStream(req, res));
 
 export default router;

@@ -5,11 +5,14 @@ import TcpTest from "../../modules/tcp-test.ts";
 import HttpCheck from "../../modules/http-check.ts";
 import TlsCheck from "../../modules/tls-check.ts";
 import TestNetworkConnection from "../../modules/tnc.ts";
+import LatenciaCheck from "../../modules/latencia-check.ts";
+import MesureLatencia from "../../modules/mesureSpeed.ts";
 import type {
     FullAuditResult,
     MonitorBatchResult,
     MonitorTargetInput,
     MonitorTargetStatus,
+    SpeedTestResult,
 } from "../../interface/tcpInterface.ts";
 
 const HOST_REGEX = /^[a-zA-Z0-9._:-]{1,253}$/;
@@ -21,6 +24,7 @@ export default class NetworkAuditController extends Controller {
     private httpCheck = new HttpCheck();
     private tlsCheck = new TlsCheck();
     private tnc = new TestNetworkConnection();
+    private speedCheck = new MesureLatencia();
 
     private sanitizeHost(raw: unknown): string | null {
         if (typeof raw !== "string") return null;
@@ -277,5 +281,160 @@ export default class NetworkAuditController extends Controller {
         };
 
         res.json(responsePayload);
+    }
+
+    private parseClampedInt(raw: unknown, fallback: number, min: number, max: number): number {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(Math.max(Math.round(n), min), max);
+    }
+
+    async latencyCheck(req: Request, res: Response) {
+        const rawHost = req.query.host ?? "google.com.br";
+        const host = this.sanitizeHost(rawHost);
+        if (!host) {
+            res.status(400).json({ error: "Informe um host ou IP válido." });
+            return;
+        }
+
+        const port = this.parsePort(req.query.port, 443);
+        if (!port) {
+            res.status(400).json({ error: "Informe uma porta válida (1 a 65535)." });
+            return;
+        }
+
+        const attempts = this.parseClampedInt(req.query.attempts, 8, 1, 20);
+        const intervalMs = this.parseClampedInt(req.query.interval, 250, 50, 2000);
+
+        const result = await LatenciaCheck.measureLatency(host, port, attempts, intervalMs);
+        res.json(result);
+    }
+
+    async speedDownload(req: Request, res: Response) {
+        const bytes = this.parseClampedInt(req.query.bytes, 25_000_000, 1_000_000, 100_000_000);
+        try {
+            const result = await this.speedCheck.measureDownloadSpeed(bytes);
+            res.json(result);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Erro ao medir velocidade de download.";
+            res.status(502).json({ error: message });
+        }
+    }
+
+    async speedUpload(req: Request, res: Response) {
+        const body = (req.body ?? {}) as { bytes?: unknown };
+        const rawBytes = body.bytes ?? req.query.bytes;
+        const bytes = this.parseClampedInt(rawBytes, 10_000_000, 500_000, 50_000_000);
+        try {
+            const result = await this.speedCheck.measureUploadSpeed(bytes);
+            res.json(result);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Erro ao medir velocidade de upload.";
+            res.status(502).json({ error: message });
+        }
+    }
+
+    async speedTestStream(req: Request, res: Response) {
+        const rawHost = req.query.host ?? "google.com.br";
+        const host = this.sanitizeHost(rawHost);
+        if (!host) {
+            res.status(400).json({ error: "Informe um host ou IP válido." });
+            return;
+        }
+
+        const port = this.parsePort(req.query.port, 443);
+        if (!port) {
+            res.status(400).json({ error: "Informe uma porta válida (1 a 65535)." });
+            return;
+        }
+
+        const attempts = this.parseClampedInt(req.query.attempts, 8, 3, 20);
+        const intervalMs = this.parseClampedInt(req.query.interval, 200, 50, 1000);
+        const downloadBytes = this.parseClampedInt(req.query.downloadBytes, 25_000_000, 1_000_000, 100_000_000);
+        const uploadBytes = this.parseClampedInt(req.query.uploadBytes, 10_000_000, 500_000, 50_000_000);
+
+        res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache, no-transform");
+        res.setHeader("Connection", "keep-alive");
+        res.setHeader("X-Accel-Buffering", "no");
+        res.flushHeaders();
+
+        const abortController = new AbortController();
+        let closed = false;
+
+        req.on("close", () => {
+            closed = true;
+            abortController.abort();
+        });
+
+        const sendEvent = (event: string, data: unknown) => {
+            if (closed || res.writableEnded) return;
+            res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+        };
+
+        try {
+            sendEvent("phase", {
+                phase: "latency",
+                label: `Medindo latência TCP em ${host}:${port}...`,
+            });
+
+            const latency = await LatenciaCheck.measureLatency(host, port, attempts, intervalMs, {
+                signal: abortController.signal,
+                onSample: (sample, index, total) => {
+                    sendEvent("latency_sample", { sample, index, total });
+                },
+            });
+
+            sendEvent("latency_done", latency);
+
+            sendEvent("phase", {
+                phase: "download",
+                label: `Testando velocidade de download (${Math.round(downloadBytes / 1_000_000)} MB)...`,
+            });
+
+            const download = await this.speedCheck.measureDownloadSpeed(downloadBytes, {
+                signal: abortController.signal,
+                onProgress: (progress) => {
+                    sendEvent("speed_progress", progress);
+                },
+            });
+
+            sendEvent("download_done", download);
+
+            sendEvent("phase", {
+                phase: "upload",
+                label: `Testando velocidade de upload (${Math.round(uploadBytes / 1_000_000)} MB)...`,
+            });
+
+            const upload = await this.speedCheck.measureUploadSpeed(uploadBytes, {
+                signal: abortController.signal,
+                onProgress: (progress) => {
+                    sendEvent("speed_progress", progress);
+                },
+            });
+
+            sendEvent("upload_done", upload);
+
+            const payload: SpeedTestResult = {
+                host,
+                port,
+                timestamp: new Date().toISOString(),
+                latency,
+                download,
+                upload,
+            };
+
+            sendEvent("phase", { phase: "complete", label: "Teste concluído" });
+            sendEvent("complete", payload);
+        } catch (error) {
+            if (!abortController.signal.aborted) {
+                const message = error instanceof Error ? error.message : "Falha ao executar o teste de velocidade.";
+                sendEvent("error", { message });
+            }
+        } finally {
+            if (!res.writableEnded) {
+                res.end();
+            }
+        }
     }
 }

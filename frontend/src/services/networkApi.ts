@@ -137,6 +137,73 @@ export interface MonitorBatchResult {
   items: MonitorTargetStatus[]
 }
 
+export interface PingSample {
+  seq: number
+  latencyMs: number | null
+  error?: string
+}
+
+export interface LatencyReport {
+  host: string
+  port: number
+  sent: number
+  received: number
+  lossPercent: number
+  minMs: number | null
+  maxMs: number | null
+  avgMs: number | null
+  jitterMs: number | null
+  samples: PingSample[]
+}
+
+export interface SpeedResult {
+  bytesTransferred: number
+  durationSec: number
+  mbps: number
+  mbPerSec: number
+}
+
+export interface SpeedProgressSample {
+  phase: 'download' | 'upload'
+  bytesTransferred: number
+  totalBytes: number
+  progress: number
+  elapsedSec: number
+  mbps: number
+  instantMbps: number
+}
+
+export interface SpeedTestResult {
+  host: string
+  port: number
+  timestamp: string
+  latency: LatencyReport
+  download: SpeedResult
+  upload: SpeedResult
+}
+
+export type SpeedTestPhase = 'idle' | 'latency' | 'download' | 'upload' | 'complete' | 'error'
+
+export interface SpeedTestStreamParams {
+  host?: string
+  port?: number
+  attempts?: number
+  interval?: number
+  downloadBytes?: number
+  uploadBytes?: number
+}
+
+export interface SpeedTestStreamHandlers {
+  onPhase?: (payload: { phase: Exclude<SpeedTestPhase, 'idle' | 'error'>; label: string }) => void
+  onLatencySample?: (payload: { sample: PingSample; index: number; total: number }) => void
+  onLatencyDone?: (report: LatencyReport) => void
+  onSpeedProgress?: (sample: SpeedProgressSample) => void
+  onDownloadDone?: (result: SpeedResult) => void
+  onUploadDone?: (result: SpeedResult) => void
+  onComplete?: (result: SpeedTestResult) => void
+  onError?: (message: string) => void
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init)
   const text = await res.text()
@@ -207,5 +274,110 @@ export const networkApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ targets }),
     })
+  },
+
+  latencyCheck(host: string = 'google.com.br', port: number = 443, attempts: number = 8, interval: number = 250) {
+    const params = new URLSearchParams({
+      host,
+      port: String(port),
+      attempts: String(attempts),
+      interval: String(interval),
+    })
+    return requestJson<LatencyReport>(`/api/latency?${params}`)
+  },
+
+  speedDownload(bytes: number = 25_000_000) {
+    const params = new URLSearchParams({ bytes: String(bytes) })
+    return requestJson<SpeedResult>(`/api/speed/download?${params}`)
+  },
+
+  speedUpload(bytes: number = 10_000_000) {
+    return requestJson<SpeedResult>('/api/speed/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bytes }),
+    })
+  },
+
+  streamSpeedTest(params: SpeedTestStreamParams, handlers: SpeedTestStreamHandlers) {
+    const query = new URLSearchParams()
+    if (params.host) query.set('host', params.host)
+    if (params.port !== undefined) query.set('port', String(params.port))
+    if (params.attempts !== undefined) query.set('attempts', String(params.attempts))
+    if (params.interval !== undefined) query.set('interval', String(params.interval))
+    if (params.downloadBytes !== undefined) query.set('downloadBytes', String(params.downloadBytes))
+    if (params.uploadBytes !== undefined) query.set('uploadBytes', String(params.uploadBytes))
+
+    const source = new EventSource(`/api/speedtest/stream?${query.toString()}`)
+    let finished = false
+
+    const parseJson = <T,>(raw: string): T | null => {
+      try {
+        return JSON.parse(raw) as T
+      } catch {
+        return null
+      }
+    }
+
+    source.addEventListener('phase', (e) => {
+      const data = parseJson<{ phase: Exclude<SpeedTestPhase, 'idle' | 'error'>; label: string }>((e as MessageEvent).data)
+      if (data) handlers.onPhase?.(data)
+    })
+
+    source.addEventListener('latency_sample', (e) => {
+      const data = parseJson<{ sample: PingSample; index: number; total: number }>((e as MessageEvent).data)
+      if (data) handlers.onLatencySample?.(data)
+    })
+
+    source.addEventListener('latency_done', (e) => {
+      const data = parseJson<LatencyReport>((e as MessageEvent).data)
+      if (data) handlers.onLatencyDone?.(data)
+    })
+
+    source.addEventListener('speed_progress', (e) => {
+      const data = parseJson<SpeedProgressSample>((e as MessageEvent).data)
+      if (data) handlers.onSpeedProgress?.(data)
+    })
+
+    source.addEventListener('download_done', (e) => {
+      const data = parseJson<SpeedResult>((e as MessageEvent).data)
+      if (data) handlers.onDownloadDone?.(data)
+    })
+
+    source.addEventListener('upload_done', (e) => {
+      const data = parseJson<SpeedResult>((e as MessageEvent).data)
+      if (data) handlers.onUploadDone?.(data)
+    })
+
+    source.addEventListener('complete', (e) => {
+      finished = true
+      const data = parseJson<SpeedTestResult>((e as MessageEvent).data)
+      source.close()
+      if (data) handlers.onComplete?.(data)
+    })
+
+    source.addEventListener('error', (e) => {
+      if (finished) return
+      const msgEvent = e as MessageEvent
+      if (typeof msgEvent.data === 'string' && msgEvent.data) {
+        const parsed = parseJson<{ message?: string }>(msgEvent.data)
+        finished = true
+        source.close()
+        handlers.onError?.(parsed?.message ?? 'Erro durante o teste de velocidade.')
+        return
+      }
+      if (source.readyState === EventSource.CLOSED || source.readyState === EventSource.CONNECTING) {
+        finished = true
+        source.close()
+        handlers.onError?.('Conexão com o servidor interrompida durante o teste.')
+      }
+    })
+
+    return {
+      close() {
+        finished = true
+        source.close()
+      },
+    }
   },
 }

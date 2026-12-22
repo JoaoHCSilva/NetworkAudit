@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-export type AuditToolId = 'audit' | 'tnc' | 'dns' | 'tcp' | 'http' | 'tls'
+export type AuditToolId = 'audit' | 'tnc' | 'dns' | 'tcp' | 'http' | 'tls' | 'speedtest'
 
 export interface AuditHistoryEntry {
   id: string
