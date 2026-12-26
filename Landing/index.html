@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="NetworkAudit — Aplicação web e API REST em TypeScript + Vue 3 para diagnóstico, monitoramento e auditoria rápida de rede (DNS, TCP, HTTP, TLS, TNC e Speed Test)."
+    />
+    <title>NetworkAudit — Auditoria e Diagnóstico de Rede</title>
+
+    <!-- Inline SVG Favicon (NetOps Badge) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='64' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3ClinearGradient id='accent' x1='12' y1='12' x2='52' y2='52' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23bg)' stroke='%2338bdf8' stroke-opacity='0.32' stroke-width='2.5'/%3E%3Cpath d='M32 20V32M32 32L19 43M32 32L45 43' stroke='url(%23accent)' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='25' y='12' width='14' height='11' rx='3' fill='url(%23accent)'/%3E%3Crect x='12' y='40' width='14' height='11' rx='3' fill='%230f172a' stroke='%2338bdf8' stroke-width='3.5'/%3E%3Crect x='38' y='40' width='14' height='11' rx='3' fill='%230f172a' stroke='%2360a5fa' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23e0f2fe'/%3E%3Ccircle cx='51' cy='13' r='5' fill='%2310b981' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E"
+    />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS v4 (single clean CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Custom theme & animations -->
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+    <!-- =================================================================== -->
+    <!-- HEADER / NAVBAR                                                     -->
+    <!-- =================================================================== -->
+    <header class="site-header sticky top-0 z-50">
+      <div class="mx-auto flex h-17 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <!-- Brand -->
+        <a href="#inicio" class="group flex items-center gap-3 focus:outline-none">
+          <svg
+            class="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:scale-105"
+            viewBox="0 0 64 64"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="logo-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0f172a" />
+                <stop offset="100%" stop-color="#1e293b" />
+              </linearGradient>
+              <linearGradient id="logo-accent" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#3b82f6" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="14"
+              fill="url(#logo-bg)"
+              stroke="#38bdf8"
+              stroke-opacity="0.35"
+              stroke-width="2.5"
+            />
+            <path
+              d="M32 20V32M32 32L19 43M32 32L45 43"
+              stroke="url(#logo-accent)"
+              stroke-width="4.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <rect x="25" y="12" width="14" height="11" rx="3" fill="url(#logo-accent)" />
+            <rect x="12" y="40" width="14" height="11" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5" />
+            <rect x="38" y="40" width="14" height="11" rx="3" fill="#0f172a" stroke="#60a5fa" stroke-width="3.5" />
+            <circle cx="32" cy="32" r="3.5" fill="#e0f2fe" />
+            <circle cx="51" cy="13" r="5" fill="#10b981" stroke="#0f172a" stroke-width="2" />
+          </svg>
+          <div class="leading-tight">
+            <div class="flex items-center gap-2">
+              <span class="text-base font-bold tracking-tight">NetworkAudit</span>
+              <span
+                class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-400"
+                >v1.0</span
+              >
+            </div>
+            <p class="text-muted text-xs">Diagnóstico &amp; Auditoria de Rede</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navegação principal" class="hidden items-center gap-7 md:flex">
+          <a href="#inicio" data-section="inicio" class="nav-link active text-sm font-medium">Início</a>
+          <a href="#recursos" data-section="recursos" class="nav-link text-sm font-medium">Recursos</a>
+          <a href="#quick-start" data-section="quick-start" class="nav-link text-sm font-medium">Quick Start</a>
+          <a href="#documentacao" data-section="documentacao" class="nav-link text-sm font-medium">Documentação</a>
+          <a href="#contato" data-section="contato" class="nav-link text-sm font-medium">Contato</a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2.5">
+          <!-- Theme Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Alternar tema"
+            class="btn-secondary flex h-9 w-9 items-center justify-center rounded-lg cursor-pointer"
+          >
+            <!-- Sun (shown in dark mode) -->
+            <svg
+              id="icon-sun"
+              class="h-4 w-4 text-amber-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <!-- Moon (shown in light mode) -->
+            <svg
+              id="icon-moon"
+              class="hidden h-4 w-4 text-slate-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <!-- GitHub Link -->
+          <a
+            href="https://github.com/JoaoHCSilva/NetworkAudit"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary hidden h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium sm:inline-flex"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <!-- Primary CTA -->
+          <a
+            href="#quick-start"
+            class="btn-primary hidden h-9 items-center rounded-lg px-4 text-xs font-semibold sm:inline-flex"
+          >
+            Começar agora
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="btn-secondary flex h-9 w-9 items-center justify-center rounded-lg md:hidden cursor-pointer"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden border-t border-subtle px-4 py-4 md:hidden">
+        <div class="flex flex-col space-y-2">
+          <a href="#inicio" class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sky-500/10">Início</a>
+          <a href="#recursos" class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sky-500/10">Recursos</a>
+          <a href="#quick-start" class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sky-500/10">Quick Start</a>
+          <a href="#documentacao" class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sky-500/10">Documentação</a>
+          <a href="#contato" class="rounded-lg px-3 py-2 text-sm font-medium hover:bg-sky-500/10">Contato</a>
+          <div class="flex gap-2 pt-2">
+            <a
+              href="https://github.com/JoaoHCSilva/NetworkAudit"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary flex-1 rounded-lg px-3 py-2 text-center text-xs font-medium"
+            >
+              GitHub
+            </a>
+            <a
+              href="#quick-start"
+              class="btn-primary flex-1 rounded-lg px-3 py-2 text-center text-xs font-semibold"
+            >
+              Começar agora
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- =================================================================== -->
+      <!-- HERO SECTION                                                        -->
+      <!-- =================================================================== -->
+      <section id="inicio" class="relative overflow-hidden pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
+        <!-- Decorative Background -->
+        <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+        <div
+          class="hero-orb pointer-events-none absolute -top-24 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full"
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            <!-- Left Copy -->
+            <div class="min-w-0 lg:col-span-6">
+              <div
+                class="surface-card mb-6 inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
+              >
+                <span class="status-dot h-2 w-2 rounded-full bg-emerald-500"></span>
+                <span class="text-muted">API REST + Painel Vue 3</span>
+                <span class="text-slate-500">·</span>
+                <span class="font-mono text-sky-400">Self-Hosted Docker</span>
+              </div>
+
+              <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
+                Auditoria e diagnóstico de rede
+                <span class="gradient-text">em segundos.</span>
+              </h1>
+
+              <p class="text-muted mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
+                Unifique consultas <strong class="font-semibold text-current">DNS</strong>, testes de portas
+                <strong class="font-semibold text-current">TCP</strong>, inspeção
+                <strong class="font-semibold text-current">HTTP/TLS</strong>,
+                <strong class="font-semibold text-current">Test-NetConnection</strong> e
+                <strong class="font-semibold text-current">Speed Test</strong> em uma única interface moderna e API
+                pronta para automação.
+              </p>
+
+              <!-- CTAs -->
+              <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#quick-start"
+                  class="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                  <span>Subir com Docker</span>
+                </a>
+                <a
+                  href="#documentacao"
+                  class="btn-secondary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
+                >
+                  <svg class="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
+                  </svg>
+                  <span>Explorar API REST</span>
+                </a>
+              </div>
+
+              <!-- Stack Badges -->
+              <div class="mt-8 flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-muted mr-1 font-medium">Stack:</span>
+                <span class="surface-subtle rounded-md px-2.5 py-1 font-mono text-[11px]">TypeScript</span>
+                <span class="surface-subtle rounded-md px-2.5 py-1 font-mono text-[11px]">Node.js + Express 5</span>
+                <span class="surface-subtle rounded-md px-2.5 py-1 font-mono text-[11px]">Vue 3 + Vite</span>
+                <span class="surface-subtle rounded-md px-2.5 py-1 font-mono text-[11px]">Tailwind CSS</span>
+                <span class="surface-subtle rounded-md px-2.5 py-1 font-mono text-[11px]">Docker Multi-Stage</span>
+              </div>
+            </div>
+
+            <!-- Right Interactive Terminal Demo -->
+            <div class="min-w-0 lg:col-span-6">
+              <div class="terminal-window w-full max-w-full overflow-hidden rounded-2xl">
+                <!-- Window Chrome -->
+                <div class="flex items-center justify-between gap-3 border-b border-slate-800/90 bg-slate-950/70 px-4 py-3">
+                  <div class="flex min-w-0 items-center gap-2">
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/80"></span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400/80"></span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500/80"></span>
+                    <span class="ml-1.5 truncate font-mono text-xs text-slate-400">networkaudit — simulação</span>
+                  </div>
+                  <button
+                    id="demo-copy-curl"
+                    type="button"
+                    data-copy=""
+                    class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:border-sky-400/60 hover:text-sky-300 cursor-pointer"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span>Copiar cURL</span>
+                  </button>
+                </div>
+
+                <!-- Interactive Host Bar -->
+                <div class="flex flex-wrap items-center gap-2 border-b border-slate-800/80 bg-slate-900/50 px-4 py-2.5">
+                  <label for="demo-host-input" class="sr-only">Domínio ou host de teste</label>
+                  <div class="relative flex-1 min-w-[180px]">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-xs text-slate-500"
+                      >host:</span
+                    >
+                    <input
+                      id="demo-host-input"
+                      type="text"
+                      value="api.empresa.com.br"
+                      placeholder="ex: github.com"
+                      class="w-full rounded-lg border border-slate-700/80 bg-slate-950/90 py-1.5 pr-3 pl-14 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    id="demo-run-btn"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/20 px-3 py-1.5 font-mono text-xs font-medium text-sky-300 transition hover:bg-sky-500/30 cursor-pointer"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    <span>Simular</span>
+                  </button>
+                </div>
+
+                <!-- Module Switcher Tabs -->
+                <div class="flex flex-wrap gap-1 border-b border-slate-800/80 px-3 py-2">
+                  <button type="button" data-demo="audit" class="demo-tab tab-btn active rounded-md px-2.5 py-1 font-mono text-xs cursor-pointer">
+                    Auditoria 360°
+                  </button>
+                  <button type="button" data-demo="dns" class="demo-tab tab-btn rounded-md px-2.5 py-1 font-mono text-xs cursor-pointer">
+                    DNS
+                  </button>
+                  <button type="button" data-demo="tcp" class="demo-tab tab-btn rounded-md px-2.5 py-1 font-mono text-xs cursor-pointer">
+                    TCP
+                  </button>
+                  <button type="button" data-demo="tls" class="demo-tab tab-btn rounded-md px-2.5 py-1 font-mono text-xs cursor-pointer">
+                    TLS/SSL
+                  </button>
+                  <button type="button" data-demo="speedtest" class="demo-tab tab-btn rounded-md px-2.5 py-1 font-mono text-xs cursor-pointer">
+                    SpeedTest
+                  </button>
+                </div>
+
+                <!-- Request Meta Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/60 bg-slate-950/40 px-4 py-2 font-mono text-[11px]">
+                  <span id="demo-endpoint" class="truncate text-sky-300">GET /api/audit?host=api.empresa.com.br</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span
+                      id="demo-status"
+                      class="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-400"
+                      >200 OK · SAUDÁVEL</span
+                    >
+                    <span id="demo-latency" class="text-slate-400">68 ms</span>
+                  </div>
+                </div>
+
+                <!-- JSON Output -->
+                <pre
+                  class="min-h-[215px] overflow-x-auto p-4 font-mono text-xs leading-6 text-slate-200"
+                ><code id="demo-output"></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value Highlights Strip -->
+          <div class="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="surface-card reveal rounded-2xl p-5">
+              <div class="eyebrow-sky font-mono text-xs font-semibold">01 · COBERTURA</div>
+              <div class="mt-1.5 text-xl font-bold">8 Módulos Integrados</div>
+              <p class="text-muted mt-1 text-xs leading-relaxed">
+                DNS, TCP, HTTP, TLS, TNC, SpeedTest, Auditoria 360° e Monitoramento em um só lugar.
+              </p>
+            </div>
+            <div class="surface-card reveal rounded-2xl p-5">
+              <div class="eyebrow-emerald font-mono text-xs font-semibold">02 · INFRAESTRUTURA</div>
+              <div class="mt-1.5 text-xl font-bold">100% Self-Hosted</div>
+              <p class="text-muted mt-1 text-xs leading-relaxed">
+                Imagem Docker multi-stage enxuta, usuário non-root, ping ICMP habilitado e healthcheck.
+              </p>
+            </div>
+            <div class="surface-card reveal rounded-2xl p-5">
+              <div class="eyebrow-violet font-mono text-xs font-semibold">03 · AUTOMAÇÃO</div>
+              <div class="mt-1.5 text-xl font-bold">Painel + API JSON</div>
+              <p class="text-muted mt-1 text-xs leading-relaxed">
+                Use pelo navegador com histórico local ou integre diretamente em pipelines e alertas.
+              </p>
+            </div>
+            <div class="surface-card reveal rounded-2xl p-5">
+              <div class="eyebrow-amber font-mono text-xs font-semibold">04 · TEMPO REAL</div>
+              <div class="mt-1.5 text-xl font-bold">Streaming via SSE</div>
+              <p class="text-muted mt-1 text-xs leading-relaxed">
+                Acompanhe latência, jitter, download e upload ao vivo com medidor interativo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- FEATURES / RECURSOS SECTION                                         -->
+      <!-- =================================================================== -->
+      <section id="recursos" class="border-t border-subtle py-20 sm:py-24">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="mx-auto max-w-2xl text-center">
+            <span
+              class="inline-block rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 font-mono text-xs font-medium text-sky-400"
+            >
+              RECURSOS PRINCIPAIS
+            </span>
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Tudo que você precisa para auditar sua rede
+            </h2>
+            <p class="text-muted mt-3 text-base">
+              Cada ferramenta roda diretamente no servidor sem depender de serviços externos fechados — com respostas
+              rápidas na UI e em JSON.
+            </p>
+          </div>
+
+          <!-- 8 Real Modules Grid -->
+          <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- 1. Auditoria 360 -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-sky-400">/api/audit</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Auditoria 360°</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Executa diagnóstico consolidado de DNS, conectividade TCP, resposta HTTP e certificado TLS em uma única
+                chamada.
+              </p>
+            </article>
+
+            <!-- 2. Velocidade & Latência -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m12 14 4-4" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.34 19a10 10 0 1 1 17.32 0" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-emerald-400">/api/speedtest</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Velocidade &amp; Latência</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Mede ping, jitter, download e upload com streaming SSE em tempo real e velocímetro dedicado no painel.
+              </p>
+            </article>
+
+            <!-- 3. Test-NetConnection -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="4 17 10 11 4 5" />
+                    <line x1="12" y1="19" x2="20" y2="19" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-indigo-400">/api/tnc</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Test-NetConnection</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Inspirado no TNC do PowerShell: valida resolução DNS, abertura de porta TCP e ping ICMP opcional.
+              </p>
+            </article>
+
+            <!-- 4. DNS Lookup & MX -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-cyan-400">/api/dns/*</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">DNS Lookup &amp; MX</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Consulta registros A, AAAA, CNAME, MX, NS e TXT para validar propagação, e-mail e resolução de domínios.
+              </p>
+            </article>
+
+            <!-- 5. Portas TCP -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21v-2h-4" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h4V3" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-amber-400">/api/tcp</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Portas TCP</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Testa múltiplas portas simultaneamente com timeout configurável e medição de RTT por porta.
+              </p>
+            </article>
+
+            <!-- 6. Inspeção HTTP -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-blue-400">/api/http</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Inspeção HTTP/HTTPS</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Envia requisições personalizadas (GET, POST, etc.) inspecionando código de status, TTFB, cabeçalhos e
+                corpo.
+              </p>
+            </article>
+
+            <!-- 7. Certificado TLS -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-teal-400">/api/tls</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Certificado TLS/SSL</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Verifica validade, dias restantes para expiração, protocolo negociado, emissor e lista completa de SANs.
+              </p>
+            </article>
+
+            <!-- 8. Monitoramento & Histórico -->
+            <article class="surface-card surface-card-hover reveal flex flex-col rounded-2xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="9" rx="1" />
+                    <rect x="14" y="3" width="7" height="5" rx="1" />
+                    <rect x="14" y="12" width="7" height="9" rx="1" />
+                    <rect x="3" y="16" width="7" height="5" rx="1" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-violet-400">/api/monitor</span>
+              </div>
+              <h3 class="mt-4 text-base font-bold">Monitor &amp; Watchlist</h3>
+              <p class="text-muted mt-2 flex-1 text-sm leading-relaxed">
+                Acompanhe múltiplos alvos críticos em lote, salve sua watchlist e reexecute auditorias do histórico com
+                um clique.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- QUICK START SECTION                                                 -->
+      <!-- =================================================================== -->
+      <section id="quick-start" class="border-t border-subtle py-20 sm:py-24">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div class="mx-auto max-w-2xl text-center">
+            <span
+              class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-400"
+            >
+              QUICK START
+            </span>
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              No ar em menos de 1 minuto
+            </h2>
+            <p class="text-muted mt-3 text-base">
+              Escolha entre executar em container Docker pronto para produção ou rodar diretamente com Node.js.
+            </p>
+          </div>
+
+          <div class="surface-card reveal mt-10 overflow-hidden rounded-2xl">
+            <!-- Tabs Header -->
+            <div
+              role="tablist"
+              aria-label="Opções de instalação"
+              class="flex flex-wrap items-center gap-2 border-b border-subtle px-5 py-3.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-qs-tab="docker"
+                class="qs-tab-btn active rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Docker Compose (Recomendado)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-qs-tab="local"
+                class="qs-tab-btn rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Node.js Local
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-qs-tab="curl"
+                class="qs-tab-btn rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Testar API (cURL)
+              </button>
+            </div>
+
+            <!-- Panel 1: Docker -->
+            <div data-qs-panel="docker" class="qs-panel p-6 sm:p-8">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h3 class="text-base font-bold">Build multi-stage com Docker Compose</h3>
+                  <p class="text-muted mt-1 text-sm">
+                    Compila o frontend Vue 3, instala dependências de produção e inicia o servidor com usuário non-root e
+                    ping ICMP habilitado.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-copy-target="code-docker"
+                  class="btn-secondary inline-flex shrink-0 self-start items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 font-mono text-xs cursor-pointer"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copiar</span>
+                </button>
+              </div>
+
+              <pre class="code-block mt-4 overflow-x-auto rounded-xl p-4 font-mono text-xs leading-6"><code id="code-docker">git clone https://github.com/JoaoHCSilva/NetworkAudit.git
+cd NetworkAudit
+
+# (Opcional) Crie a rede externa caso ainda não exista no Docker
+docker network create rede_dados_geral
+
+# Suba a aplicação (porta padrão externa: 3002 -> 3000)
+docker compose up -d --build</code></pre>
+
+              <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted">
+                <span class="rounded-md bg-emerald-500/10 px-2.5 py-1 font-mono text-emerald-400"
+                  >http://localhost:3002</span
+                >
+                <span>Healthcheck automático em <code class="text-sky-400">GET /api/health</code> a cada 30s.</span>
+              </div>
+            </div>
+
+            <!-- Panel 2: Local Node.js -->
+            <div data-qs-panel="local" class="qs-panel hidden p-6 sm:p-8">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h3 class="text-base font-bold">Execução local (Node.js &gt;= 22.18 / 24.12+)</h3>
+                  <p class="text-muted mt-1 text-sm">
+                    Ideal para desenvolvimento e customização direta do backend Express e interface Vue 3.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-copy-target="code-local"
+                  class="btn-secondary inline-flex shrink-0 self-start items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 font-mono text-xs cursor-pointer"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copiar</span>
+                </button>
+              </div>
+
+              <pre class="code-block mt-4 overflow-x-auto rounded-xl p-4 font-mono text-xs leading-6"><code id="code-local"># Instalar dependências do backend e frontend
+npm install
+npm --prefix frontend install
+
+# Gerar o build de produção do frontend
+npm --prefix frontend run build
+
+# Iniciar servidor em modo desenvolvimento (porta padrão: 3000)
+npm run dev</code></pre>
+
+              <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted">
+                <span class="rounded-md bg-sky-500/10 px-2.5 py-1 font-mono text-sky-400">http://localhost:3000</span>
+                <span>Configure <code class="text-sky-400">PORT</code> e <code class="text-sky-400">HOST</code> via arquivo <code class="text-sky-400">.env</code>.</span>
+              </div>
+            </div>
+
+            <!-- Panel 3: cURL -->
+            <div data-qs-panel="curl" class="qs-panel hidden p-6 sm:p-8">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h3 class="text-base font-bold">Primeiras chamadas via cURL</h3>
+                  <p class="text-muted mt-1 text-sm">
+                    Valide rapidamente a saúde da instância e execute sua primeira auditoria pelo terminal.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-copy-target="code-curl"
+                  class="btn-secondary inline-flex shrink-0 self-start items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 font-mono text-xs cursor-pointer"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copiar</span>
+                </button>
+              </div>
+
+              <pre class="code-block mt-4 overflow-x-auto rounded-xl p-4 font-mono text-xs leading-6"><code id="code-curl"># Verificar status do serviço
+curl http://localhost:3002/api/health
+
+# Auditoria completa de um domínio
+curl "http://localhost:3002/api/audit?host=github.com"
+
+# Inspecionar certificado TLS
+curl "http://localhost:3002/api/tls?host=github.com&amp;port=443"</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- DOCUMENTATION / API REFERENCE SECTION                               -->
+      <!-- =================================================================== -->
+      <section id="documentacao" class="border-t border-subtle py-20 sm:py-24">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div class="max-w-2xl">
+              <span
+                class="inline-block rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 font-mono text-xs font-medium text-sky-400"
+              >
+                DOCUMENTAÇÃO DA API
+              </span>
+              <h2 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                Endpoints REST padronizados
+              </h2>
+              <p class="text-muted mt-3 text-base">
+                Todos os módulos de diagnóstico expõem respostas JSON limpas sob <code class="text-sky-400">/api/*</code>,
+                mantendo também retrocompatibilidade com <code class="text-sky-400">/resolvedns</code>.
+              </p>
+            </div>
+
+            <!-- Category Filter Chips -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-filter="all" class="filter-btn active rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Todos (10)
+              </button>
+              <button type="button" data-filter="diagnostico" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Diagnóstico
+              </button>
+              <button type="button" data-filter="performance" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Performance
+              </button>
+              <button type="button" data-filter="sistema" class="filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Sistema
+              </button>
+            </div>
+          </div>
+
+          <!-- Endpoints Grid -->
+          <div class="mt-10 grid gap-4 md:grid-cols-2">
+            <div data-category="diagnostico" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/audit</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Auditoria completa combinando DNS, TCP, HTTP e TLS para um alvo.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">?host=</span>
+            </div>
+
+            <div data-category="diagnostico" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/dns/lookup &amp; /api/dns/inspect</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Resolução direta e inspeção completa de registros A, AAAA, MX, NS e TXT.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">?domain=</span>
+            </div>
+
+            <div data-category="diagnostico" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/tcp</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Teste de conectividade TCP em uma ou múltiplas portas com timeout.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">?host=&amp;ports=</span>
+            </div>
+
+            <div data-category="diagnostico" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-400">GET/POST</span>
+                  <code class="font-mono text-xs font-semibold">/api/http</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Inspeção HTTP/HTTPS com método customizável, headers, body e TTFB.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">url / body</span>
+            </div>
+
+            <div data-category="diagnostico" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/tls</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Detalhes do certificado SSL/TLS, cadeia, protocolo, validade e SANs.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">?host=&amp;port=</span>
+            </div>
+
+            <div data-category="diagnostico" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/tnc</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Test-NetConnection unificando DNS, porta TCP e ping ICMP opcional.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">?host=&amp;port=</span>
+            </div>
+
+            <div data-category="performance" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/latency</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Medição de latência média, mínima, máxima e jitter de rede.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">ms / jitter</span>
+            </div>
+
+            <div data-category="performance" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400">SSE</span>
+                  <code class="font-mono text-xs font-semibold">/api/speedtest/stream</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Streaming em tempo real do teste de velocidade (download, upload e ping).</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">text/event-stream</span>
+            </div>
+
+            <div data-category="sistema" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400">POST</span>
+                  <code class="font-mono text-xs font-semibold">/api/monitor</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Executa verificação em lote para múltiplos hosts da watchlist.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">JSON targets[]</span>
+            </div>
+
+            <div data-category="sistema" class="api-card surface-card reveal flex items-start justify-between gap-4 rounded-xl p-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-400">GET</span>
+                  <code class="font-mono text-xs font-semibold">/api/health</code>
+                </div>
+                <p class="text-muted mt-1.5 text-xs">Endpoint de prontidão usado pelo Docker HEALTHCHECK e balanceadores.</p>
+              </div>
+              <span class="font-mono text-[11px] text-muted shrink-0">200 OK</span>
+            </div>
+          </div>
+
+          <!-- Documentation CTA Banner -->
+          <div class="surface-card reveal mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl p-6 sm:flex-row sm:items-center">
+            <div>
+              <h3 class="text-base font-bold">Quer ver o código-fonte, módulos e exemplos completos?</h3>
+              <p class="text-muted mt-1 text-sm">
+                Consulte o repositório oficial no GitHub com o guia completo em <code class="text-sky-400">README.md</code>,
+                controllers em TypeScript e views Vue 3.
+              </p>
+            </div>
+            <a
+              href="https://github.com/JoaoHCSilva/NetworkAudit"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            >
+              <span>Abrir repositório no GitHub</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- CONTACT SECTION                                                     -->
+      <!-- =================================================================== -->
+      <section id="contato" class="border-t border-subtle py-20 sm:py-24">
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div class="mx-auto max-w-2xl text-center">
+            <span
+              class="inline-block rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 font-mono text-xs font-medium text-sky-400"
+            >
+              CONTATO &amp; COMUNIDADE
+            </span>
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight">Fale conosco ou contribua</h2>
+            <p class="text-muted mt-3 text-sm leading-relaxed sm:text-base">
+              Encontrou um bug, quer sugerir um novo módulo de diagnóstico ou precisa de ajuda com o deploy em Docker?
+              Acompanhe o projeto ou abra uma issue direto no GitHub.
+            </p>
+          </div>
+
+          <div class="mt-10 grid gap-4 sm:grid-cols-2">
+            <a
+              href="https://github.com/JoaoHCSilva/NetworkAudit/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="surface-card surface-card-hover reveal flex min-w-0 items-center gap-3.5 rounded-xl p-5"
+            >
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold">Reportar bug ou sugerir melhoria</div>
+                <div class="text-muted truncate font-mono text-xs">github.com/JoaoHCSilva/NetworkAudit/issues</div>
+              </div>
+            </a>
+
+            <a
+              href="https://github.com/JoaoHCSilva/NetworkAudit"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="surface-card surface-card-hover reveal flex min-w-0 items-center gap-3.5 rounded-xl p-5"
+            >
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold">Código-fonte &amp; Documentação</div>
+                <div class="text-muted truncate font-mono text-xs">Licença ISC · Open Source</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- FOOTER                                                              -->
+    <!-- =================================================================== -->
+    <footer class="border-t border-subtle py-10">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-sm font-bold">NetworkAudit</span>
+          <span class="text-muted text-xs">· Auditoria de Rede Simplificada</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 text-xs text-muted">
+          <a href="#inicio" class="hover:text-sky-400">Início</a>
+          <a href="#recursos" class="hover:text-sky-400">Recursos</a>
+          <a href="#quick-start" class="hover:text-sky-400">Quick Start</a>
+          <a href="#documentacao" class="hover:text-sky-400">Documentação</a>
+          <a
+            href="https://github.com/JoaoHCSilva/NetworkAudit"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-sky-400"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed right-5 bottom-5 z-50 translate-y-2 rounded-xl border border-sky-500/30 bg-slate-900/95 px-4 py-2.5 text-xs font-medium text-slate-100 opacity-0 shadow-xl backdrop-blur transition-all duration-200"
+    ></div>
+
+    <script src="./js/main.js" defer></script>
+  </body>
+</html>
